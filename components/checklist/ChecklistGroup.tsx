@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Check } from 'lucide-react';
 import ChecklistCard from './ChecklistCard';
 import { ChecklistItem, DailyEntry } from '@/types';
 import { CATEGORY_INFO } from '@/lib/constants';
@@ -14,32 +14,32 @@ interface ChecklistGroupProps {
   onToggle: (itemId: string) => void;
 }
 
-export default function ChecklistGroup({
-  category,
-  items,
-  entry,
-  onToggle,
-}: ChecklistGroupProps) {
+export default function ChecklistGroup({ category, items, entry, onToggle }: ChecklistGroupProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const info = CATEGORY_INFO[category] || { label: category, icon: '📋', color: '#6C5CE7' };
+  const info = CATEGORY_INFO[category] || { label: category, icon: '📋', color: '#6C5CE7', gradient: 'from-gray-100 to-gray-50' };
   const completedCount = items.filter(item => entry.completed[item.id]).length;
+  const allDone = completedCount === items.length;
 
   return (
-    <div className="mb-4">
+    <div className={`mb-4 category-${category} rounded-kid-xl overflow-hidden bg-white/40`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between w-full px-3 py-2 rounded-kid hover:bg-gray-50 transition-colors"
+        className={`flex items-center justify-between w-full px-4 py-3 transition-colors bg-gradient-to-r ${info.gradient} hover:opacity-90`}
       >
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{info.icon}</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xl">{info.icon}</span>
           <span className="font-heading font-bold text-text-primary text-base">
             {info.label}
           </span>
-          <span className="text-sm text-text-secondary font-body">
+          <div className={`
+            flex items-center gap-1 px-2 py-0.5 rounded-pill text-xs font-heading font-bold
+            ${allDone ? 'bg-secondary/15 text-secondary' : 'bg-gray-200/60 text-text-secondary'}
+          `}>
+            {allDone && <Check size={10} strokeWidth={3} />}
             {completedCount}/{items.length}
-          </span>
+          </div>
         </div>
-        <motion.div animate={{ rotate: isOpen ? 0 : -90 }}>
+        <motion.div animate={{ rotate: isOpen ? 0 : -90 }} transition={{ duration: 0.2 }}>
           <ChevronDown size={20} className="text-text-secondary" />
         </motion.div>
       </button>
@@ -53,7 +53,7 @@ export default function ChecklistGroup({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="pl-2 space-y-1 mt-1">
+            <div className="px-2 pb-2 space-y-1 mt-1">
               {items.map((item) => (
                 <ChecklistCard
                   key={item.id}

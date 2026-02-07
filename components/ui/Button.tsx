@@ -15,27 +15,21 @@ interface ButtonProps {
 }
 
 const variants = {
-  primary: 'bg-primary text-white hover:bg-primary/90',
-  secondary: 'bg-secondary text-white hover:bg-secondary/90',
-  ghost: 'bg-transparent text-primary hover:bg-primary/10',
-  danger: 'bg-danger text-white hover:bg-danger/90',
+  primary: 'bg-gradient-to-r from-primary to-primary-light text-white shadow-lg shadow-primary/25 hover:shadow-primary/40',
+  secondary: 'bg-gradient-to-r from-secondary to-secondary-light text-white shadow-lg shadow-secondary/25',
+  ghost: 'bg-white/60 text-primary hover:bg-white/80 border border-primary/20',
+  danger: 'bg-gradient-to-r from-danger to-red-400 text-white shadow-lg shadow-danger/25',
 };
 
 const sizes = {
-  sm: 'px-4 py-2 text-sm',
+  sm: 'px-5 py-2.5 text-sm',
   md: 'px-6 py-3 text-base',
   lg: 'px-8 py-4 text-lg',
 };
 
 export default function Button({
-  children,
-  onClick,
-  variant = 'primary',
-  size = 'md',
-  fullWidth = false,
-  disabled = false,
-  type = 'button',
-  className = '',
+  children, onClick, variant = 'primary', size = 'md',
+  fullWidth = false, disabled = false, type = 'button', className = '',
 }: ButtonProps) {
   return (
     <motion.button
@@ -43,14 +37,12 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       whileTap={{ scale: 0.95 }}
-      whileHover={{ scale: 1.02 }}
+      whileHover={{ scale: 1.02, y: -1 }}
       className={`
-        font-heading font-bold rounded-pill
-        transition-colors duration-200
-        ${variants[variant]}
-        ${sizes[size]}
+        font-heading font-bold rounded-pill transition-all duration-200
+        ${variants[variant]} ${sizes[size]}
         ${fullWidth ? 'w-full' : ''}
-        ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        ${disabled ? 'opacity-50 cursor-not-allowed saturate-0' : 'cursor-pointer'}
         ${className}
       `}
     >
