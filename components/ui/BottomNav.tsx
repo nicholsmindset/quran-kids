@@ -6,54 +6,56 @@ import { motion } from 'framer-motion';
 import { CheckSquare, Calendar, Trophy, Users } from 'lucide-react';
 
 const tabs = [
-  { href: '/today', icon: CheckSquare, label: 'Today' },
-  { href: '/calendar', icon: Calendar, label: 'Calendar' },
-  { href: '/rewards', icon: Trophy, label: 'Rewards' },
-  { href: '/parent', icon: Users, label: 'Parent' },
+  { href: '/today', icon: CheckSquare, label: 'Today', color: '#6C5CE7' },
+  { href: '/calendar', icon: Calendar, label: 'Calendar', color: '#00B894' },
+  { href: '/rewards', icon: Trophy, label: 'Rewards', color: '#FDCB6E' },
+  { href: '/parent', icon: Users, label: 'Parent', color: '#FF9F43' },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 safe-area-bottom">
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
-        {tabs.map(({ href, icon: Icon, label }) => {
-          const isActive = pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className="flex flex-col items-center justify-center flex-1 h-full relative"
-            >
-              <motion.div
-                animate={{
-                  color: isActive ? '#6C5CE7' : '#636E72',
-                  scale: isActive ? 1.1 : 1,
-                }}
-                className="flex flex-col items-center gap-0.5"
-              >
-                <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
-                {isActive && (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 safe-area-bottom">
+      <div className="bg-white/90 backdrop-blur-lg border-t border-white/60 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div className="flex items-center justify-around h-16 max-w-lg mx-auto px-2">
+          {tabs.map(({ href, icon: Icon, label, color }) => {
+            const isActive = pathname.startsWith(href);
+            return (
+              <Link key={href} href={href} className="flex-1 flex justify-center">
+                <motion.div
+                  whileTap={{ scale: 0.9 }}
+                  className={`
+                    flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-kid-lg transition-all
+                    ${isActive ? 'bg-gradient-to-b from-primary/10 to-primary/5' : ''}
+                  `}
+                >
+                  <motion.div animate={{ y: isActive ? -2 : 0 }}>
+                    <Icon
+                      size={22}
+                      strokeWidth={isActive ? 2.5 : 1.8}
+                      style={{ color: isActive ? color : '#9CA3AF' }}
+                    />
+                  </motion.div>
                   <motion.span
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs font-heading font-bold"
-                    style={{ color: '#6C5CE7' }}
+                    animate={{ opacity: isActive ? 1 : 0.5 }}
+                    className="text-[10px] font-heading font-bold"
+                    style={{ color: isActive ? color : '#9CA3AF' }}
                   >
                     {label}
                   </motion.span>
-                )}
-              </motion.div>
-              {isActive && (
-                <motion.div
-                  layoutId="activeTab"
-                  className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-primary"
-                />
-              )}
-            </Link>
-          );
-        })}
+                  {isActive && (
+                    <motion.div
+                      layoutId="navDot"
+                      className="w-1 h-1 rounded-full mt-0.5"
+                      style={{ backgroundColor: color }}
+                    />
+                  )}
+                </motion.div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

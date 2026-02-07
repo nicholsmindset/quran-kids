@@ -55,11 +55,46 @@ export const STICKER_REWARDS = [
   '🌙', '☀️', '🌠', '💡', '🎨', '🎭', '🎪', '🎵', '🎶', '🦅',
 ];
 
-export const CATEGORY_INFO: Record<string, { label: string; icon: string; color: string }> = {
-  salah: { label: 'Salah', icon: '🕌', color: '#6C5CE7' },
-  quran: { label: 'Quran', icon: '📖', color: '#00B894' },
-  dua: { label: 'Duas', icon: '🤲', color: '#FDCB6E' },
-  dhikr: { label: 'Dhikr', icon: '📿', color: '#FF9F43' },
-  good_deeds: { label: 'Good Deeds', icon: '⭐', color: '#FF6B6B' },
-  custom: { label: 'Custom', icon: '✨', color: '#A29BFE' },
+export const CATEGORY_INFO: Record<string, { label: string; icon: string; color: string; gradient: string }> = {
+  salah: { label: 'Salah', icon: '🕌', color: '#6C5CE7', gradient: 'from-purple-500/10 to-indigo-500/5' },
+  quran: { label: 'Quran', icon: '📖', color: '#00B894', gradient: 'from-emerald-500/10 to-teal-500/5' },
+  dua: { label: 'Duas', icon: '🤲', color: '#FDCB6E', gradient: 'from-amber-400/10 to-yellow-400/5' },
+  dhikr: { label: 'Dhikr', icon: '📿', color: '#FF9F43', gradient: 'from-orange-400/10 to-amber-400/5' },
+  good_deeds: { label: 'Good Deeds', icon: '⭐', color: '#FF6B6B', gradient: 'from-rose-400/10 to-pink-400/5' },
+  custom: { label: 'Custom', icon: '✨', color: '#A29BFE', gradient: 'from-violet-400/10 to-purple-400/5' },
 };
+
+export const DAILY_QUOTES = [
+  { text: 'The best of you are those who learn the Quran and teach it.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'Whoever follows a path in pursuit of knowledge, Allah will make easy for him a path to Paradise.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'Do not belittle any good deed, even meeting your brother with a cheerful face.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'Speak good or remain silent.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'A kind word is charity.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'Smiling at your brother is an act of charity.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'Verily, with hardship comes ease.', source: 'Quran 94:6' },
+  { text: 'And He found you lost and guided you.', source: 'Quran 93:7' },
+  { text: 'So remember Me; I will remember you.', source: 'Quran 2:152' },
+  { text: 'Allah does not burden a soul beyond that it can bear.', source: 'Quran 2:286' },
+  { text: 'Indeed, the patient will be given their reward without account.', source: 'Quran 39:10' },
+  { text: 'And whoever puts their trust in Allah, He will be enough for them.', source: 'Quran 65:3' },
+  { text: 'The most beloved deed to Allah is the most regular and constant even if it were little.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'The best of people are those who are most beneficial to people.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'Seeking knowledge is an obligation upon every Muslim.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'The merciful are shown mercy by the Most Merciful.', source: 'Prophet Muhammad (PBUH)' },
+  { text: 'And We have certainly made the Quran easy for remembrance.', source: 'Quran 54:17' },
+  { text: 'My Lord, increase me in knowledge.', source: 'Quran 20:114' },
+  { text: 'Indeed, prayer prohibits immorality and wrongdoing.', source: 'Quran 29:45' },
+];
+
+export function getDailyQuote(): { text: string; source: string } {
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  return DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+}
+
+export function getTimeGreeting(): { greeting: string; emoji: string } {
+  const hour = new Date().getHours();
+  if (hour >= 3 && hour < 12) return { greeting: 'Good Morning', emoji: '🌅' };
+  if (hour >= 12 && hour < 17) return { greeting: 'Good Afternoon', emoji: '☀️' };
+  if (hour >= 17 && hour < 21) return { greeting: 'Good Evening', emoji: '🌇' };
+  return { greeting: 'Good Night', emoji: '🌙' };
+}

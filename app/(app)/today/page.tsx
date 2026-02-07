@@ -21,21 +21,16 @@ export default function TodayPage() {
   const toggleItem = useAppStore((s) => s.toggleItem);
   const setMood = useAppStore((s) => s.setMood);
   const checkAndAwardBadges = useAppStore((s) => s.checkAndAwardBadges);
-  const calculateStreak = useAppStore((s) => s.calculateStreak);
 
   const [showCelebration, setShowCelebration] = useState(false);
   const [hasShownCelebration, setHasShownCelebration] = useState(false);
 
-  const activeItems = useMemo(
-    () => checklistItems.filter((i) => i.isActive),
-    [checklistItems]
-  );
+  const activeItems = useMemo(() => checklistItems.filter((i) => i.isActive), [checklistItems]);
   const entry = entries[today] || { date: today, completed: {}, completedAt: {} };
   const percentage = getCompletionPercentage(entry, activeItems);
   const completed = getCompletedCount(entry, activeItems);
   const dayComplete = isDayComplete(entry, activeItems);
 
-  // Group items by category
   const grouped = useMemo(() => {
     const groups: Record<string, typeof activeItems> = {};
     for (const item of activeItems) {
@@ -45,7 +40,6 @@ export default function TodayPage() {
     return groups;
   }, [activeItems]);
 
-  // Category order
   const categoryOrder = ['salah', 'quran', 'dua', 'dhikr', 'good_deeds', 'custom'];
 
   useEffect(() => {
@@ -56,34 +50,16 @@ export default function TodayPage() {
     }
   }, [dayComplete, hasShownCelebration, checkAndAwardBadges]);
 
-  // Reset celebration flag when date changes
-  useEffect(() => {
-    setHasShownCelebration(false);
-  }, [today]);
+  useEffect(() => { setHasShownCelebration(false); }, [today]);
 
-  const handleToggle = useCallback(
-    (itemId: string) => {
-      toggleItem(today, itemId);
-    },
-    [toggleItem, today]
-  );
-
-  const handleMood = useCallback(
-    (mood: string) => {
-      setMood(today, mood as Mood);
-    },
-    [setMood, today]
-  );
+  const handleToggle = useCallback((itemId: string) => { toggleItem(today, itemId); }, [toggleItem, today]);
+  const handleMood = useCallback((mood: string) => { setMood(today, mood as Mood); }, [setMood, today]);
 
   if (activeItems.length === 0) {
     return (
       <div className="pb-20">
         <Header />
-        <EmptyState
-          title="No items in your checklist!"
-          description="Ask your parent to add some items in the Parent section."
-          expression="sleeping"
-        />
+        <EmptyState title="No items in your checklist!" description="Ask your parent to add some items in the Parent section." expression="sleeping" />
       </div>
     );
   }
@@ -91,57 +67,22 @@ export default function TodayPage() {
   return (
     <div className="pb-24">
       <Header />
+      <DailyProgress percentage={percentage} completed={completed} total={activeItems.length} />
 
-      {/* Progress ring */}
-      <DailyProgress
-        percentage={percentage}
-        completed={completed}
-        total={activeItems.length}
-      />
-
-      {/* Encouragement text */}
-      {completed === 0 && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center px-4 mb-4"
-        >
-          <p className="text-text-secondary font-body">
-            Bismillah! A new day, a new chance to do good! 💪
-          </p>
-        </motion.div>
-      )}
-
-      {/* Checklist groups */}
       <div className="px-4">
         <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: { staggerChildren: 0.05 },
-            },
-          }}
+          initial="hidden" animate="visible"
+          variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } }}
         >
-          {categoryOrder
-            .filter((cat) => grouped[cat])
-            .map((cat) => (
-              <ChecklistGroup
-                key={cat}
-                category={cat}
-                items={grouped[cat]}
-                entry={entry}
-                onToggle={handleToggle}
-              />
-            ))}
+          {categoryOrder.filter((cat) => grouped[cat]).map((cat) => (
+            <ChecklistGroup key={cat} category={cat} items={grouped[cat]} entry={entry} onToggle={handleToggle} />
+          ))}
         </motion.div>
       </div>
 
       {/* Mood selector */}
       <div className="px-4 mt-6 pb-4">
-        <p className="text-sm font-heading font-semibold text-text-secondary mb-2 text-center">
+        <p className="text-sm font-heading font-bold text-text-secondary mb-3 text-center">
           How are you feeling today?
         </p>
         <div className="flex justify-center gap-3">
@@ -149,20 +90,25 @@ export default function TodayPage() {
             <motion.button
               key={mood.value}
               whileTap={{ scale: 0.9 }}
+              whileHover={{ y: -2 }}
               onClick={() => handleMood(mood.value)}
               className={`
-                flex flex-col items-center px-3 py-2 rounded-kid-lg transition-colors
-                ${entry.mood === mood.value ? 'bg-primary/10 ring-2 ring-primary' : 'bg-gray-50'}
+                flex flex-col items-center px-4 py-3 rounded-kid-xl transition-all border
+                ${entry.mood === mood.value
+                  ? 'bg-gradient-to-b from-primary/10 to-primary/5 border-primary/30 shadow-kid'
+                  : 'bg-white/60 border-transparent hover:bg-white/80'
+                }
               `}
             >
-              <span className="text-2xl">{mood.emoji}</span>
-              <span className="text-xs text-text-secondary mt-0.5">{mood.label}</span>
+              <span className="text-2xl mb-0.5">{mood.emoji}</span>
+              <span className={`text-[10px] font-heading font-bold ${
+                entry.mood === mood.value ? 'text-primary' : 'text-text-secondary'
+              }`}>{mood.label}</span>
             </motion.button>
           ))}
         </div>
       </div>
 
-      {/* Celebration */}
       <CompletionCelebration
         isVisible={showCelebration}
         onDismiss={() => setShowCelebration(false)}

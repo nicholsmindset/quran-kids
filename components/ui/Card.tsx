@@ -8,9 +8,16 @@ interface CardProps {
   className?: string;
   onClick?: () => void;
   animate?: boolean;
+  variant?: 'default' | 'glass' | 'gradient';
 }
 
-export default function Card({ children, className = '', onClick, animate = true }: CardProps) {
+export default function Card({ children, className = '', onClick, animate = true, variant = 'default' }: CardProps) {
+  const baseClasses = {
+    default: 'bg-white/90 rounded-kid-xl p-5 shadow-kid border border-white/80',
+    glass: 'glass-card rounded-kid-xl p-5 shadow-kid',
+    gradient: 'bg-gradient-to-br from-white to-purple-50/50 rounded-kid-xl p-5 shadow-kid border border-white/80',
+  };
+
   const Wrapper = animate ? motion.div : 'div';
   const animateProps = animate
     ? {
@@ -25,8 +32,8 @@ export default function Card({ children, className = '', onClick, animate = true
       {...animateProps}
       onClick={onClick}
       className={`
-        bg-card-bg rounded-kid-lg p-4 shadow-kid
-        ${onClick ? 'cursor-pointer hover:shadow-kid-hover transition-shadow' : ''}
+        ${baseClasses[variant]}
+        ${onClick ? 'cursor-pointer hover:shadow-kid-hover hover:-translate-y-0.5 transition-all duration-200' : ''}
         ${className}
       `}
     >
