@@ -24,6 +24,9 @@ export default function Modal({ isOpen, onClose, children, title }: ModalProps) 
             className="fixed inset-0 bg-black/30 z-50"
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title || 'Dialog'}
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -38,9 +41,10 @@ export default function Modal({ isOpen, onClose, children, title }: ModalProps) 
               )}
               <button
                 onClick={onClose}
+                aria-label="Close dialog"
                 className="ml-auto p-2 rounded-full hover:bg-gray-100 text-text-secondary"
               >
-                <X size={20} />
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
             {children}

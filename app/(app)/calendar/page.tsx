@@ -22,22 +22,22 @@ export default function CalendarPage() {
         onClose={() => setSelectedDate(null)}
       />
 
-      {/* Legend */}
+      {/* Legend — colors match getDotColor in MonthView */}
       <div className="px-4 mt-4 flex justify-center gap-4 text-xs text-text-secondary">
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-secondary" />
+          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#00B894' }} />
           <span>100%</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-accent" />
+          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#FDCB6E' }} />
           <span>50-99%</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-danger" />
+          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#FF6B6B' }} />
           <span>1-49%</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-gray-300" />
+          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#DDD' }} />
           <span>0%</span>
         </div>
       </div>

@@ -109,12 +109,15 @@ export default function OnboardingPage() {
               <h2 className="text-2xl font-heading font-bold text-text-primary">
                 Pick your avatar!
               </h2>
-              <div className="grid grid-cols-4 gap-3 max-w-xs mx-auto">
+              <div className="grid grid-cols-4 gap-3 max-w-xs mx-auto" role="radiogroup" aria-label="Avatar selection">
                 {AVATAR_OPTIONS.map((emoji) => (
                   <motion.button
                     key={emoji}
                     onClick={() => setAvatar(emoji)}
                     whileTap={{ scale: 0.9 }}
+                    role="radio"
+                    aria-checked={avatar === emoji}
+                    aria-label={`Avatar ${emoji}`}
                     animate={{
                       scale: avatar === emoji ? 1.2 : 1,
                       backgroundColor: avatar === emoji ? 'rgba(108, 92, 231, 0.1)' : 'rgba(0, 0, 0, 0)',
@@ -145,10 +148,11 @@ export default function OnboardingPage() {
               <h2 className="text-2xl font-heading font-bold text-text-primary">
                 How old are you?
               </h2>
-              <div className="flex items-center justify-center gap-6">
+              <div className="flex items-center justify-center gap-6" role="group" aria-label="Age selector">
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setAge(a => Math.max(3, a - 1))}
+                  aria-label="Decrease age"
                   className="w-16 h-16 rounded-full bg-primary/10 text-primary text-2xl font-bold flex items-center justify-center"
                 >
                   −
@@ -158,12 +162,15 @@ export default function OnboardingPage() {
                   initial={{ scale: 1.3 }}
                   animate={{ scale: 1 }}
                   className="text-6xl font-heading font-bold text-primary"
+                  aria-live="polite"
+                  aria-label={`Age: ${age}`}
                 >
                   {age}
                 </motion.span>
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setAge(a => Math.min(15, a + 1))}
+                  aria-label="Increase age"
                   className="w-16 h-16 rounded-full bg-primary/10 text-primary text-2xl font-bold flex items-center justify-center"
                 >
                   +
@@ -199,10 +206,12 @@ export default function OnboardingPage() {
       </AnimatePresence>
 
       {/* Step indicator */}
-      <div className="flex gap-2 mt-8">
+      <div className="flex gap-2 mt-8" role="group" aria-label={`Step ${step + 1} of ${steps.length}`}>
         {steps.map((_, i) => (
           <div
             key={i}
+            role="presentation"
+            aria-current={i === step ? 'step' : undefined}
             className={`w-2 h-2 rounded-full transition-colors ${
               i === step ? 'bg-primary' : i < step ? 'bg-secondary' : 'bg-gray-300'
             }`}

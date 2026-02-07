@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface StreakFireProps {
   streak: number;
@@ -8,13 +8,16 @@ interface StreakFireProps {
 }
 
 export default function StreakFire({ streak, longestStreak }: StreakFireProps) {
+  const reducedMotion = useReducedMotion();
+
   return (
     <div className="flex items-center justify-center gap-8 py-6">
       <div className="text-center">
         <motion.div
           className="text-5xl mb-2"
+          aria-hidden="true"
           animate={
-            streak > 0
+            streak > 0 && !reducedMotion
               ? { scale: [1, 1.1, 1], rotate: [-3, 3, -3] }
               : {}
           }
@@ -27,9 +30,9 @@ export default function StreakFire({ streak, longestStreak }: StreakFireProps) {
         </span>
         <p className="text-sm text-text-secondary font-body">Current</p>
       </div>
-      <div className="w-px h-16 bg-gray-200" />
+      <div className="w-px h-16 bg-gray-200" aria-hidden="true" />
       <div className="text-center">
-        <div className="text-5xl mb-2">🏆</div>
+        <div className="text-5xl mb-2" aria-hidden="true">🏆</div>
         <span className="text-3xl font-heading font-bold text-accent-dark">
           {longestStreak}
         </span>

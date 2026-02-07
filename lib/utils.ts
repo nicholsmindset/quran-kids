@@ -1,4 +1,4 @@
-import { format, subDays, differenceInDays, parseISO, startOfDay } from 'date-fns';
+import { format, subDays, parseISO, startOfDay } from 'date-fns';
 import { DailyEntry, ChecklistItem, WeeklyStats } from '@/types';
 
 /** Get today's date as YYYY-MM-DD in local timezone */
@@ -137,27 +137,19 @@ export function generateId(): string {
   return Math.random().toString(36).substring(2) + Date.now().toString(36);
 }
 
-/** Approximate Hijri date conversion (simplified) */
+/** Convert Gregorian date to Hijri using Intl.DateTimeFormat (browser-native, accurate) */
 export function toHijriDate(date: Date): string {
-  // Simplified Hijri conversion using the known epoch
-  // This is an approximation - for production, use a proper library
-  const gregorianEpoch = new Date(622, 6, 16); // July 16, 622 CE (Julian)
-  const daysDiff = differenceInDays(date, gregorianEpoch);
-  const hijriDays = daysDiff - Math.floor(3 / 100 * Math.floor(daysDiff / 36524.25));
-
-  const hijriYear = Math.floor((30 * hijriDays + 10646) / 10631);
-  const daysInYear = hijriDays - Math.floor((10631 * hijriYear - 10617) / 30);
-  const hijriMonth = Math.min(12, Math.ceil((daysInYear - 0.5) / 29.5));
-  const hijriDay = Math.max(1, Math.ceil(daysInYear - 29.5 * (hijriMonth - 1)));
-
-  const hijriMonths = [
-    'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani',
-    'Jumada al-Ula', 'Jumada al-Thani', 'Rajab', 'Shaban',
-    'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah'
-  ];
-
-  const monthName = hijriMonths[Math.min(hijriMonth - 1, 11)] || 'Unknown';
-  return `${hijriDay} ${monthName} ${hijriYear}`;
+  try {
+    const formatter = new Intl.DateTimeFormat('en-u-ca-islamic', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return formatter.format(date);
+  } catch {
+    // Fallback for environments without Islamic calendar support
+    return '';
+  }
 }
 
 /** Get progress ring color based on percentage */

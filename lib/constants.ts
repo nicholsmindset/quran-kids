@@ -36,9 +36,11 @@ export const BADGE_DEFINITIONS: Badge[] = [
   { id: 'quran_week', name: 'Quran Explorer', description: 'Read Quran 7 days in a row', icon: '📚', condition: '7 days Quran reading' },
   { id: 'dua_master', name: 'Dua Master', description: 'All duas checked for 5 days', icon: '🤲', condition: '5 days all duas' },
   { id: 'kind_heart', name: 'Kind Heart', description: '10 good deeds recorded', icon: '💝', condition: '10 good deeds total' },
-  { id: 'early_bird', name: 'Early Bird', description: 'Check Fajr before 7 AM for 3 days', icon: '🐦', condition: '3 early Fajr checks' },
+  { id: 'early_bird', name: 'Early Bird', description: 'Complete a prayer before 7 AM for 3 days', icon: '🐦', condition: '3 early prayer checks' },
   { id: 'sticker_collector', name: 'Sticker Collector', description: 'Earn 20 stickers', icon: '🎨', condition: '20 stickers collected' },
 ];
+
+export const MAX_ACTIVE_ITEMS = 25;
 
 export const AVATAR_OPTIONS = ['🧒', '👧', '👦', '🧕', '🧔', '👶', '🦁', '🌟', '🦋', '🌺', '🐱', '🚀'];
 

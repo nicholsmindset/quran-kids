@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import MascotNoor from '@/components/ui/MascotNoor';
 import Button from '@/components/ui/Button';
@@ -18,6 +18,8 @@ export default function CompletionCelebration({
   name,
   streakCount,
 }: CompletionCelebrationProps) {
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+
   const fireConfetti = useCallback(async () => {
     if (typeof window === 'undefined') return;
     try {
@@ -30,7 +32,7 @@ export default function CompletionCelebration({
         colors: ['#6C5CE7', '#00B894', '#FDCB6E', '#FF9F43', '#FF6B6B'],
       });
       // Second burst after delay
-      setTimeout(() => {
+      timerRef.current = setTimeout(() => {
         confetti({
           particleCount: 50,
           angle: 60,
@@ -55,6 +57,9 @@ export default function CompletionCelebration({
     if (isVisible) {
       fireConfetti();
     }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
   }, [isVisible, fireConfetti]);
 
   return (
@@ -68,6 +73,9 @@ export default function CompletionCelebration({
           onClick={onDismiss}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Completion celebration"
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.5, opacity: 0 }}
@@ -80,7 +88,7 @@ export default function CompletionCelebration({
               MashaAllah, {name}!
             </h2>
             <p className="text-lg text-text-secondary font-body mt-2">
-              You completed everything today! ⭐
+              You completed everything today! <span aria-hidden="true">⭐</span>
             </p>
             <motion.div
               initial={{ scale: 0 }}
@@ -88,11 +96,11 @@ export default function CompletionCelebration({
               transition={{ delay: 0.3, type: 'spring' }}
               className="text-3xl my-4"
             >
-              +1 Star earned! 🌟
+              +1 Star earned! <span aria-hidden="true">🌟</span>
             </motion.div>
             {streakCount > 0 && (
               <p className="text-base text-streak-fire font-heading font-bold">
-                🔥 Keep going tomorrow for a {streakCount + 1} day streak!
+                <span aria-hidden="true">🔥</span> Keep going tomorrow for a {streakCount + 1} day streak!
               </p>
             )}
             <Button onClick={onDismiss} className="mt-6" size="lg" fullWidth>

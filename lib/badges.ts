@@ -1,7 +1,7 @@
 import { DailyEntry, ChecklistItem, Badge, Sticker } from '@/types';
 import { BADGE_DEFINITIONS, STICKER_REWARDS } from './constants';
-import { isDayComplete, getToday, generateId } from './utils';
-import { format, subDays, parseISO } from 'date-fns';
+import { isDayComplete, generateId } from './utils';
+import { format, subDays } from 'date-fns';
 
 interface BadgeCheckContext {
   entries: Record<string, DailyEntry>;
@@ -43,14 +43,18 @@ export function checkBadgeConditions(ctx: BadgeCheckContext): Badge[] {
         break;
 
       case 'salah_perfect': {
+        // Check all currently active salah items (not hardcoded to 5)
         const salahItems = ctx.activeItems.filter(i => i.category === 'salah');
-        earned = Object.values(ctx.entries).some(entry =>
-          salahItems.length >= 5 && salahItems.every(item => entry.completed[item.id])
-        );
+        if (salahItems.length > 0) {
+          earned = Object.values(ctx.entries).some(entry =>
+            salahItems.every(item => entry.completed[item.id])
+          );
+        }
         break;
       }
 
       case 'quran_week': {
+        // Require ALL active quran items each day (not just `some`)
         const quranItems = ctx.activeItems.filter(i => i.category === 'quran');
         if (quranItems.length > 0) {
           let consecutiveQuranDays = 0;
@@ -58,7 +62,7 @@ export function checkBadgeConditions(ctx: BadgeCheckContext): Badge[] {
           for (let i = 0; i < 30; i++) {
             const date = format(subDays(today, i), 'yyyy-MM-dd');
             const entry = ctx.entries[date];
-            if (entry && quranItems.some(item => entry.completed[item.id])) {
+            if (entry && quranItems.every(item => entry.completed[item.id])) {
               consecutiveQuranDays++;
               if (consecutiveQuranDays >= 7) { earned = true; break; }
             } else {
@@ -70,6 +74,7 @@ export function checkBadgeConditions(ctx: BadgeCheckContext): Badge[] {
       }
 
       case 'dua_master': {
+        // Check only currently active dua items
         const duaItems = ctx.activeItems.filter(i => i.category === 'dua');
         if (duaItems.length > 0) {
           let consecutiveDuaDays = 0;
@@ -95,21 +100,26 @@ export function checkBadgeConditions(ctx: BadgeCheckContext): Badge[] {
           for (const item of goodDeedItems) {
             if (entry.completed[item.id]) totalGoodDeeds++;
           }
+          if (totalGoodDeeds >= 10) break; // Early exit
         }
         earned = totalGoodDeeds >= 10;
         break;
       }
 
       case 'early_bird': {
-        let earlyFajrDays = 0;
+        // Check any active salah item completed before 7 AM (not just hardcoded 'fajr')
+        const salahItems = ctx.activeItems.filter(i => i.category === 'salah');
+        let earlyDays = 0;
         for (const entry of Object.values(ctx.entries)) {
-          const fajrTime = entry.completedAt['fajr'];
-          if (fajrTime) {
-            const hour = new Date(fajrTime).getHours();
-            if (hour < 7) earlyFajrDays++;
-          }
+          const hasEarlySalah = salahItems.some(item => {
+            const time = entry.completedAt[item.id];
+            if (!time) return false;
+            return new Date(time).getHours() < 7;
+          });
+          if (hasEarlySalah) earlyDays++;
+          if (earlyDays >= 3) break; // Early exit
         }
-        earned = earlyFajrDays >= 3;
+        earned = earlyDays >= 3;
         break;
       }
 

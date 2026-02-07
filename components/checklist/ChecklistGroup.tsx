@@ -28,6 +28,8 @@ export default function ChecklistGroup({
     <div className="mb-4">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-label={`${info.label} — ${completedCount} of ${items.length} completed`}
         className="flex items-center justify-between w-full px-3 py-2 rounded-kid hover:bg-gray-50 transition-colors"
       >
         <div className="flex items-center gap-2">

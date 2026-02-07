@@ -6,7 +6,7 @@ import {
   UserProfile, ChecklistItem, DailyEntry, StreakData,
   Badge, Sticker, ParentSettings, WeeklyStats, StarEntry, Mood,
 } from '@/types';
-import { DEFAULT_ITEMS, BADGE_DEFINITIONS } from './constants';
+import { DEFAULT_ITEMS, BADGE_DEFINITIONS, MAX_ACTIVE_ITEMS } from './constants';
 import {
   getToday, generateId, calculateStreak as calcStreak,
   getCompletionPercentage, isDayComplete, getWeeklyStats as calcWeeklyStats,
@@ -125,7 +125,7 @@ export const useAppStore = create<AppStore>()(
       addCustomItem: (item) => {
         const state = get();
         const activeCount = state.checklistItems.filter(i => i.isActive).length;
-        if (activeCount >= 25) return; // Max limit
+        if (activeCount >= MAX_ACTIVE_ITEMS) return;
 
         const newItem: ChecklistItem = {
           id: generateId(),
@@ -144,7 +144,7 @@ export const useAppStore = create<AppStore>()(
       removeCustomItem: (itemId) => {
         set(state => ({
           checklistItems: state.checklistItems.filter(
-            i => i.id !== itemId || i.isDefault
+            i => !(i.id === itemId && !i.isDefault)
           ),
         }));
       },
@@ -173,7 +173,7 @@ export const useAppStore = create<AppStore>()(
         set({
           entries: {
             ...state.entries,
-            [date]: { ...entry, mood: mood as Mood },
+            [date]: { ...entry, mood },
           },
         });
       },
@@ -229,10 +229,12 @@ export const useAppStore = create<AppStore>()(
       parentSettings: initialParentSettings,
 
       verifyPin: (pin) => {
+        // PIN is stored as a hash; async verification handled in PinGate component
         return get().parentSettings.pin === pin;
       },
 
       setPin: (pin) => {
+        // Expects pre-hashed PIN from the PinGate component
         set(state => ({
           parentSettings: { ...state.parentSettings, pin, isPinSet: true },
         }));
@@ -277,29 +279,45 @@ export const useAppStore = create<AppStore>()(
       },
 
       exportData: () => {
-        const state = get();
-        return JSON.stringify({
-          profile: state.profile,
-          checklistItems: state.checklistItems,
-          entries: state.entries,
-          streak: state.streak,
-          badges: state.badges,
-          stickers: state.stickers,
-          stars: state.stars,
-          parentSettings: { ...state.parentSettings, pin: '****' },
-          exportedAt: new Date().toISOString(),
-        }, null, 2);
+        try {
+          const state = get();
+          return JSON.stringify({
+            profile: state.profile,
+            checklistItems: state.checklistItems,
+            entries: state.entries,
+            streak: state.streak,
+            badges: state.badges,
+            stickers: state.stickers,
+            stars: state.stars,
+            parentSettings: { ...state.parentSettings, pin: '****' },
+            exportedAt: new Date().toISOString(),
+          }, null, 2);
+        } catch (error) {
+          console.error('Export failed:', error);
+          return '{"error": "Export failed"}';
+        }
       },
     }),
     {
       name: 'ibadah-checklist-storage',
       storage: createJSONStorage(() => {
-        if (typeof window !== 'undefined') return localStorage;
-        // SSR fallback - return a no-op storage
+        if (typeof window === 'undefined') {
+          // SSR fallback
+          return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+        }
         return {
-          getItem: () => null,
-          setItem: () => {},
-          removeItem: () => {},
+          getItem: (key: string) => {
+            try { return localStorage.getItem(key); }
+            catch (e) { console.warn('localStorage read failed:', e); return null; }
+          },
+          setItem: (key: string, value: string) => {
+            try { localStorage.setItem(key, value); }
+            catch (e) { console.warn('localStorage write failed (quota exceeded?):', e); }
+          },
+          removeItem: (key: string) => {
+            try { localStorage.removeItem(key); }
+            catch (e) { console.warn('localStorage remove failed:', e); }
+          },
         };
       }),
       partialize: (state) => ({

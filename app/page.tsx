@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/store';
+import { useHydration } from '@/lib/hooks';
 import MascotNoor from '@/components/ui/MascotNoor';
 import Button from '@/components/ui/Button';
 import { motion } from 'framer-motion';
@@ -11,11 +12,7 @@ import { CheckSquare, Star, Award, BarChart3, Shield } from 'lucide-react';
 export default function HomePage() {
   const router = useRouter();
   const profile = useAppStore((s) => s.profile);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useHydration();
 
   useEffect(() => {
     if (hydrated && profile) {
@@ -46,7 +43,7 @@ export default function HomePage() {
       >
         <MascotNoor expression="waving" size={120} className="mb-4" />
         <h1 className="text-3xl font-heading font-bold text-text-primary mb-3">
-          Make Ibadah Fun for Your Kids! 🌟
+          Make Ibadah Fun for Your Kids! <span aria-hidden="true">🌟</span>
         </h1>
         <p className="text-lg text-text-secondary font-body max-w-sm mx-auto">
           The first Islamic habit tracker designed for children aged 5-12
@@ -78,7 +75,7 @@ export default function HomePage() {
               className="w-10 h-10 rounded-kid flex items-center justify-center flex-shrink-0"
               style={{ backgroundColor: `${color}15` }}
             >
-              <Icon size={20} style={{ color }} />
+              <Icon size={20} style={{ color }} aria-hidden="true" />
             </div>
             <span className="font-body text-text-primary text-sm">{text}</span>
           </motion.div>
@@ -97,7 +94,7 @@ export default function HomePage() {
           size="lg"
           fullWidth
         >
-          Start Free — No Account Needed 🚀
+          Start Free — No Account Needed <span aria-hidden="true">🚀</span>
         </Button>
         <p className="text-xs text-text-secondary text-center mt-3 font-body">
           All data stays on your device. We collect nothing.

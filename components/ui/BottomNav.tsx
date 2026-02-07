@@ -16,14 +16,16 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 safe-area-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 safe-area-bottom" aria-label="Main navigation">
       <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
         {tabs.map(({ href, icon: Icon, label }) => {
-          const isActive = pathname.startsWith(href);
+          const isActive = pathname === href || pathname.startsWith(href + '/');
           return (
             <Link
               key={href}
               href={href}
+              aria-current={isActive ? 'page' : undefined}
+              aria-label={label}
               className="flex flex-col items-center justify-center flex-1 h-full relative"
             >
               <motion.div
@@ -33,7 +35,7 @@ export default function BottomNav() {
                 }}
                 className="flex flex-col items-center gap-0.5"
               >
-                <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+                <Icon size={24} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
                 {isActive && (
                   <motion.span
                     initial={{ opacity: 0, y: 4 }}

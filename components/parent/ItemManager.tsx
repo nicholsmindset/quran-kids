@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
-import { CATEGORY_INFO } from '@/lib/constants';
+import { CATEGORY_INFO, MAX_ACTIVE_ITEMS } from '@/lib/constants';
 import { ChecklistCategory } from '@/types';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -44,12 +44,12 @@ export default function ItemManager() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-heading font-bold text-text-primary">
-          Checklist Items ({activeCount}/25)
+          Checklist Items ({activeCount}/{MAX_ACTIVE_ITEMS})
         </h3>
         <Button
           onClick={() => setShowAddModal(true)}
           size="sm"
-          disabled={activeCount >= 25}
+          disabled={activeCount >= MAX_ACTIVE_ITEMS}
         >
           <Plus size={16} className="inline mr-1" />
           Add Item
@@ -81,7 +81,7 @@ export default function ItemManager() {
                     <button
                       onClick={() => toggleItemActive(item.id)}
                       className="p-1.5 rounded-full hover:bg-gray-200"
-                      title={item.isActive ? 'Hide' : 'Show'}
+                      aria-label={item.isActive ? `Hide ${item.label}` : `Show ${item.label}`}
                     >
                       {item.isActive ? (
                         <Eye size={16} className="text-secondary" />
@@ -92,6 +92,7 @@ export default function ItemManager() {
                     {!item.isDefault && (
                       <button
                         onClick={() => removeCustomItem(item.id)}
+                        aria-label={`Remove ${item.label}`}
                         className="p-1.5 rounded-full hover:bg-red-50"
                       >
                         <Trash2 size={16} className="text-danger" />
