@@ -1,0 +1,18 @@
+{
+  "name": "My Ibadah Checklist",
+  "short_name": "Ibadah",
+  "description": "Fun daily Islamic habit tracker for kids",
+  "start_url": "/today",
+  "display": "standalone",
+  "background_color": "#F8F9FF",
+  "theme_color": "#6C5CE7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

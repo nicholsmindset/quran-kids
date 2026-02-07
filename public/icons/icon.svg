@@ -1,0 +1,14 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="96" fill="#6C5CE7"/>
+  <g transform="translate(256, 240)">
+    <path d="M0 -80L18.5 -25.5L76.5 -25.5L29 9.5L47.5 64L0 29L-47.5 64L-29 9.5L-76.5 -25.5L-18.5 -25.5Z" fill="#FDCB6E" stroke="#F9A825" stroke-width="3"/>
+    <ellipse cx="-18" cy="-12" rx="5" ry="6" fill="#2D3436"/>
+    <ellipse cx="18" cy="-12" rx="5" ry="6" fill="#2D3436"/>
+    <circle cx="-15" cy="-14" r="2" fill="white"/>
+    <circle cx="21" cy="-14" r="2" fill="white"/>
+    <path d="M-10 5Q0 15 10 5" stroke="#2D3436" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="-25" cy="2" r="5" fill="#FFB8B8" opacity="0.5"/>
+    <circle cx="25" cy="2" r="5" fill="#FFB8B8" opacity="0.5"/>
+  </g>
+  <text x="256" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="white">Ibadah</text>
+</svg>
